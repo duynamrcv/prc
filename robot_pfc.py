@@ -7,12 +7,12 @@ from scipy.optimize import minimize, Bounds
 from sklearn.cluster import DBSCAN
 
 # Controller parameters
-W_sep = 0.1
+W_sep = 0.2
 W_dir = 1.0
 W_nav = 1.0
-W_u   = 4e-1
-W_obs = 10.0
-W_col = 2.0
+W_u   = 1e-3
+W_obs = 5.0
+W_col = 5.0
 
 NMPC_SCALE = 3
 LAMDA = 12 # alpha >= 4
@@ -52,6 +52,7 @@ class Drone:
         self.path = [np.concatenate([[self.time_stamp], self.state, self.control, [self.mode.value, self.scaling_factor]])]
         self.errors = []
         self.is_collision = False
+        self.neighbors = []
 
     def updateState(self, control:np.array, dt:float):
         """
@@ -172,14 +173,13 @@ class Drone:
     
     def costInterAgent(self, traj, drones):
         cost_igt = 0
-        for j in range(len(drones)):
-            if j == self.index:
-                continue
+        for j in self.neighbors:
             for i in range(self.horizon_length):
                 pos_rel = drones[j].states_prediction[self.n_state*i:self.n_state*i+3] - traj[self.n_state*i:self.n_state*i+3]
                 pos_dis = np.linalg.norm(pos_rel)
                 if pos_dis < 3*self.radius:
-                    cost_igt += (3*self.radius-pos_dis)/self.radius
+                    # cost_igt += (3*self.radius-pos_dis)/(2*self.radius)
+                    cost_igt += 1/(1 + np.exp(4*(pos_dis - self.radius)))
         return cost_igt
 
     def observerObstacles(self, obstacles):
@@ -211,37 +211,11 @@ class Drone:
     def getTrajectoryFormation(self, drones):
         traj_ref = np.zeros(self.n_state*self.horizon_length)
         delta_idx = np.vstack([np.eye(self.n_state)]*self.horizon_length)@np.concatenate([self.topology[self.index,:], [0,0,0]])
-        for i in range(len(drones)):
-            if i == self.index:
-                continue
+        for i in self.neighbors:
             delta_i = np.vstack([np.eye(self.n_state)]*self.horizon_length)@np.concatenate([self.topology[i,:], [0,0,0]])
             traj_ref += drones[i].states_prediction - (delta_i - delta_idx)*self.scaling_factor
-        traj_ref /= (len(drones)-1)
+        traj_ref /= len(self.neighbors)
         return traj_ref
-
-    def getTrajectoryFollow(self, leader_idx, drones):
-        if leader_idx == -1: # leader
-            return None
-        leader_prediction = drones[leader_idx].states_prediction
-        traj_ref = np.zeros(self.n_state*self.horizon_length)
-        for i in range(self.horizon_length):
-            traj_ref[self.n_state*i:self.n_state*(i+1)] = leader_prediction[self.n_state*i:self.n_state*(i+1)] \
-                                                        - np.concatenate([self.dref*self.uref/NMPC_SCALE, [0,0,0]])
-        return traj_ref
-    
-    def selectLeader(self, drones):
-        position = self.state[:2]
-        positions = []
-        for i in range(len(drones)):
-            positions.append(drones[i].state[:2])
-        positions = np.array(positions)
-            
-        vec = (positions[:,0]-position[0])*self.uref[0] + (positions[:,1]-position[1])*self.uref[1]
-        vec[np.where(vec<=0)]=np.inf
-        leader_index = np.argmin(vec)
-        if leader_index == self.index:   # is leader
-            return -1
-        return leader_index
 
     def modeChanging(self, obstacles:np.array):
         # Check obstacles
@@ -301,3 +275,14 @@ class Drone:
         theta = math.atan2(self.uref[1], self.uref[0])
         width = abs((x[0][0]-x[1][0])*np.sin(theta) + (x[0][1]-x[1][1])*np.cos(theta))
         return width
+
+    def collectNeighbors(self, drones):
+        """Update the neighbors set"""
+        neighbors = []
+        for i in range(len(drones)):
+            if self.index == i:
+                continue
+            
+            if np.linalg.norm(self.state[:3] - drones[i].state[:3]) < self.sensing_radius:
+                neighbors.append(i)
+        self.neighbors = neighbors

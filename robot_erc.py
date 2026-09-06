@@ -54,6 +54,7 @@ class Drone:
         self.path = [np.concatenate([[self.time_stamp], self.state, self.control, [self.mode.value, self.scaling_factor]])]
         self.errors = []
         self.is_collision = False
+        self.neighbors = []
 
     def updateState(self, control:np.array, dt:float):
         """
@@ -90,6 +91,7 @@ class Drone:
         Computes control velocity of the copter
         """
         # state = self.state.copy()
+        self.collectNeighbors(drones)
         observed_obstacles = self.observerObstacles(obstacles)
 
         self.modeChanging(observed_obstacles)
@@ -124,14 +126,12 @@ class Drone:
     def behaviorFormation(self, drones):
         v_f = np.zeros(self.n_control)
         gt = 0
-        for i in range(len(drones)):
+        for i in self.neighbors:
             gt += drones[i].state[:3] - (self.topology[i,:] - self.topology[self.index,:])*self.scaling_factor
-            if i == self.index:
-                continue
             v_f += (drones[i].state[:3]-self.state[:3]) -\
                    (self.topology[i,:] - self.topology[self.index,:])*self.scaling_factor
 
-        self.errors.append(np.linalg.norm(self.state[:3]-gt/len(drones)))
+        self.errors.append(np.linalg.norm(self.state[:3]-gt/len(self.neighbors)))
         return v_f
     
     def behaviorTailgating(self, drones, leader_idx):
@@ -174,16 +174,14 @@ class Drone:
     
     def behaviorCollision(self, drones):
         vel_col = np.zeros(self.n_control)
-        for j in range(len(drones)):
-            if j == self.index:
-                continue
+        for j in self.neighbors:
             pos_rel = drones[j].state[:3] - self.state[:3]
             rs = np.linalg.norm(pos_rel)
             if rs >= self.dref:
                 continue
             dir = -pos_rel/rs
             vel_col += (3*self.radius-rs)/self.radius*dir
-        vel_col /= (len(drones)-1)
+        vel_col /= len(self.neighbors)
         return vel_col
 
     def observerObstacles(self, obstacles):
@@ -197,7 +195,7 @@ class Drone:
     def selectLeader(self, drones):
         position = self.state[:2]
         positions = []
-        for i in range(len(drones)):
+        for i in self.neighbors:
             positions.append(drones[i].state[:2])
         positions = np.array(positions)
             
@@ -205,7 +203,7 @@ class Drone:
         vec[np.where(vec<=0)]=np.inf
         if np.all(np.isinf(vec)): # is leader
             return -1
-        leader_index = np.argmin(vec)
+        leader_index = self.neighbors[np.argmin(vec)]
         return leader_index
 
     def modeChanging(self, obstacles:np.array):
@@ -266,3 +264,14 @@ class Drone:
         theta = math.atan2(self.uref[1], self.uref[0])
         width = abs((x[0][0]-x[1][0])*np.sin(theta) + (x[0][1]-x[1][1])*np.cos(theta))
         return width
+
+    def collectNeighbors(self, drones):
+        """Update the neighbors set"""
+        neighbors = []
+        for i in range(len(drones)):
+            if self.index == i:
+                continue
+            
+            if np.linalg.norm(self.state[:3] - drones[i].state[:3]) < self.sensing_radius:
+                neighbors.append(i)
+        self.neighbors = neighbors

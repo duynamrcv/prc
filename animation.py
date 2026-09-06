@@ -4,7 +4,7 @@ import math
 import json
 from config1 import *
 
-method = "prc"
+method = "afc"
 scen   = 1
 tries  = 0
 save_file = f"data/{method}_scen{scen}_tries{tries}.json"

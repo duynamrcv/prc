@@ -22,7 +22,6 @@ STARTS = np.array([
 ]) + noise
 
 X_GOAL    = 25.
-OBSTACLES = np.load("data/environment1.npy")
 NUM_UAV   = TOPOLOGY.shape[0]
 
 VREF = 1.0

@@ -58,9 +58,9 @@ class Drone:
         self.neighbors = []
 
     def updateState(self, control:np.array, dt:float):
-        """
+        '''
         Computes the states of drone after applying control signals
-        """
+        '''
         # Update
         position = self.state[:3]
         velocity = self.state[3:]
@@ -88,9 +88,9 @@ class Drone:
         self.timestep = dt
 
     def computeControlSignal(self, drones, obstacles):
-        """
+        '''
         Computes control velocity of the copter
-        """
+        '''
         # state = self.state.copy()
         self.collectNeighbors(drones)
         observed_obstacles = self.observerObstacles(obstacles)
@@ -126,8 +126,8 @@ class Drone:
                     h_dot = (2.0 * obs[0] * u[0] + 2.0 * obs[1] * u[1])
                     return h_dot + alpha*h
                 constraints.append({
-                    "type": "ineq",
-                    "fun": cbf_constraint
+                    'type': 'ineq',
+                    'fun': cbf_constraint
                 })
                 
         # # Inter-agent
@@ -139,15 +139,15 @@ class Drone:
         #                  2.0 * (self.state[1] - drones[i].state[1]) * u[1])
         #         return h_dot + alpha*h
         #     constraints.append({
-        #         "type": "ineq",
-        #         "fun": cbf_constraint
+        #         'type': 'ineq',
+        #         'fun': cbf_constraint
         #     })
 
         bounds = [(-self.vmax, self.vmax),
                   (-self.vmax, self.vmax),
                   (0, 0)]
             
-        result = minimize(cost, vel, method="SLSQP",
+        result = minimize(cost, vel, method='SLSQP',
                           bounds=bounds,
                         constraints=constraints)
         cbf_vel = result.x
@@ -217,6 +217,8 @@ class Drone:
     
     def behaviorCollision(self, drones):
         vel_col = np.zeros(self.n_control)
+        if len(self.neighbors) == 0:
+            return vel_col
         for j in self.neighbors:
             pos_rel = drones[j].state[:3] - self.state[:3]
             rs = np.linalg.norm(pos_rel)
@@ -310,7 +312,7 @@ class Drone:
         return width
 
     def collectNeighbors(self, drones):
-        """Update the neighbors set"""
+        '''Update the neighbors set'''
         neighbors = []
         for i in range(len(drones)):
             if self.index == i:

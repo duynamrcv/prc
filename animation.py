@@ -2,13 +2,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import math
 import json
-from config1 import *
+from config import *
+from generate_environment import getCoords
 
-method = "afc"
+method = 'pfc'
 scen   = 1
 tries  = 0
-save_file = f"data/{method}_scen{scen}_tries{tries}.json"
-SCENARIO = 1
+save_file = f'data/{method}_scen{scen}_tries{tries}.json'
+OBSTACLES = np.load(f'data/environment{scen}.npy')
 
 percent = 0.3 
 width = 0.02
@@ -18,21 +19,7 @@ if export:
     image_array = []
 
 # Solid environment
-if SCENARIO == 1:
-    coords = [
-            [[-8,-2], [0,-2], [0,1], [ 5,2.5], [15,2.5], [20,-2]],
-            [[-8,8], [0,8], [0,5], [10,3.5], [15,3.5], [20,8]]
-        ]
-elif SCENARIO == 2:
-    coords = [
-        [[-8,-2], [0,-2], [0,1], [5,1.5], [5,-2], [13,-2], [13,2.5], [18,2.5], [18,-2], [20,-2]],
-        [[-8, 8], [0, 8], [0,5], [5,5.0], [5, 8], [13, 8], [13,3.5], [18,3.5], [18, 8], [20, 8]]
-    ]
-elif SCENARIO == 3:
-    coords = [
-        [[-8,-2], [0,-2], [0,1], [18,1], [18,-2], [20,-2]],
-        [[-8, 8], [0, 8], [0,6], [ 5,4], [10, 4], [15, 2], [18, 2], [18, 8], [20, 8]]
-    ]
+coords = getCoords(scen)
 
 def getCircle(x,y,r):
     theta = np.linspace( 0 , 2 * np.pi , 50 )   
@@ -70,7 +57,7 @@ for iter in range(num_iter):
     for coord in coords:
         coord = np.array(coord)
         plt.plot(coord[:,0], coord[:,1], **kwargs)
-    ax.plot([], [], label="Environment surface", **kwargs)
+    ax.plot([], [], label='Environment surface', **kwargs)
 
     # Plot observed obstacles
     positions = []
@@ -79,14 +66,14 @@ for iter in range(num_iter):
     
     centroid = findCentroid(positions)
     
-    obstacles = observerObstacles(positions)
-    if obstacles.shape[0] != 0:
-        plt.scatter(obstacles[:,0], obstacles[:,1], label="Observed obstacle points")
+    # obstacles = observerObstacles(positions)
+    # if obstacles.shape[0] != 0:
+    #     plt.scatter(obstacles[:,0], obstacles[:,1], label='Observed obstacle points')
 
     # Plot current trjectory
     for i in range(NUM_UAV):
         path = np.array(data[f'{i}']['path'])
-        ax.plot(path[:iter,1], path[:iter,2], "-", label="Drone {}".format(i))
+        ax.plot(path[:iter,1], path[:iter,2], '-', label='Drone {}'.format(i))
 
         # Plot current drone
         a, b = getCircle(path[iter,1], path[iter,2], ROBOT_RADIUS)
@@ -112,19 +99,19 @@ for iter in range(num_iter):
     plt.legend()
     plt.xlim([centroid[0]-5, centroid[0]+5])
     plt.ylim([centroid[1]-5, centroid[1]+5])
-    plt.xlabel("x [m]")
-    plt.ylabel("y [m]")
+    plt.xlabel('x [m]')
+    plt.ylabel('y [m]')
     plt.tight_layout()
     plt.pause(0.001)
 
     if export:
-        file_name = "results/data.png"
+        file_name = 'results/data.png'
         plt.savefig(file_name)
         img = cv2.imread(file_name)
         image_array.append(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
 
 if export:
     import imageio
-    imageio.mimsave('results/results_scen{}.gif'.format(SCENARIO), image_array)
+    imageio.mimsave('results/results_scen{}.gif'.format(scen), image_array)
 
 plt.show()

@@ -2,11 +2,11 @@
 
 This repository presents the following article in Python:
 
-Duy-Nam Bui, Manh Duong Phung, Hung Pham Duy, "**Predictive Reconfiguration Control for Multi-Robot Formation in Cluttered Environments**," *Submitted*. 
+Duy-Nam Bui, Manh Duong Phung, Hung Pham Duy, '**Predictive Reconfiguration Control for Multi-Robot Formation in Cluttered Environments**,' *Submitted*. 
 <!-- [[**IEEE** *Xplore*](https://ieeexplore.ieee.org/abstract/document/9732989)] [[Citation](#citation)] -->
 
 ## Control digram
-<p align="center"><img src="results/diagram.png" alt="" width="100%"/></p>
+<p align='center'><img src='results/diagram.png' alt='' width='100%'/></p>
 
 ## Installation
 ```
@@ -30,4 +30,4 @@ For the comparisons, we implement two approaches named *Behavior-based Reconfiga
 ## Results
 | Scenario 1 | Scenario 2 |
 | :---:      |     :---:  |
-| <img src="results/results_scen1.gif" alt="" width="100%"/> | <img src="results/results_scen2.gif" alt="" width="100%"/> |
+| <img src='results/results_scen1.gif' alt='' width='100%'/> | <img src='results/results_scen2.gif' alt='' width='100%'/> |

@@ -2,22 +2,22 @@ import numpy as np
 import time
 import json
 
-method = "afc"  # prc, erc
-scen   = 1
+method = 'prc'  # prc, pfc, erc, afc
+scen   = 2
 tries  = 0
-if method == "prc":
+if method == 'prc':
     from robot_prc import Drone
-elif method == "erc":
+elif method == 'erc':
     from robot_erc import Drone
-elif method == "pfc":
+elif method == 'pfc':
     from robot_pfc import Drone
-elif method == "afc":
+elif method == 'afc':
     from robot_afc import Drone
 
-if scen == 1:
-    from config1 import *
+from config import *
+OBSTACLES = np.load(f'data/environment{scen}.npy')
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     drones = []
     # Initialize Drone
     for i in range(NUM_UAV):
@@ -33,7 +33,7 @@ if __name__ == "__main__":
     # Main loop
     compute_times = []
     iter = 0
-    print("[INFO] Start")
+    print('[INFO] Start')
     run = True
     while run:
         times = []
@@ -47,13 +47,13 @@ if __name__ == "__main__":
         compute_times.append(times)
         iter += 1
         if iter % 10 == 0:
-            print("Iteration {}".format(iter))
+            print('Iteration {}'.format(iter))
 
         # Collision
         for i in range(NUM_UAV):
             if drones[i].is_collision:
                 run = False
-                print("Collision")
+                print('Collision')
                 break
 
         # Reach terminal condition
@@ -65,9 +65,9 @@ if __name__ == "__main__":
 
     # Save data
     compute_times = np.array(compute_times)
-    print("Average time: {:.6}s".format(compute_times.mean()))
-    print("Max time: {:.6}s".format(compute_times.max()))
-    print("Min time: {:.6}s".format(compute_times.min()))
+    print('Average time: {:.6}s'.format(compute_times.mean()))
+    print('Max time: {:.6}s'.format(compute_times.max()))
+    print('Min time: {:.6}s'.format(compute_times.min()))
 
     data = {
         'num_iters': iter
@@ -80,6 +80,6 @@ if __name__ == "__main__":
 
         data['time'] = compute_times.tolist()
 
-    save_file = f"data/{method}_scen{scen}_tries{tries}.json"
+    save_file = f'data/{method}_scen{scen}_tries{tries}.json'
     with open(save_file, 'w') as file:
         json.dump(data, file, indent=4)

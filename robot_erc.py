@@ -57,9 +57,9 @@ class Drone:
         self.neighbors = []
 
     def updateState(self, control:np.array, dt:float):
-        """
+        '''
         Computes the states of drone after applying control signals
-        """
+        '''
         # Update
         position = self.state[:3]
         velocity = self.state[3:]
@@ -87,9 +87,9 @@ class Drone:
         self.timestep = dt
 
     def computeControlSignal(self, drones, obstacles):
-        """
+        '''
         Computes control velocity of the copter
-        """
+        '''
         # state = self.state.copy()
         self.collectNeighbors(drones)
         observed_obstacles = self.observerObstacles(obstacles)
@@ -266,7 +266,7 @@ class Drone:
         return width
 
     def collectNeighbors(self, drones):
-        """Update the neighbors set"""
+        '''Update the neighbors set'''
         neighbors = []
         for i in range(len(drones)):
             if self.index == i:

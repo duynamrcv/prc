@@ -58,7 +58,7 @@ class Drone:
 
     @staticmethod
     def dynamicModel(state, control, dt):
-        """Dynamical model of the robot"""
+        '''Dynamical model of the robot'''
         position = state[:3]
         velocity = state[3:]
 
@@ -78,7 +78,7 @@ class Drone:
         ]))
 
     def setupController(self, horizon_length=20, dt=0.1):
-        """Initialize the controller"""
+        '''Initialize the controller'''
         self.upper_bound = np.tile(self.control_max, horizon_length)
         self.lower_bound = np.tile(self.control_min, horizon_length)
 
@@ -89,7 +89,7 @@ class Drone:
         self.controls_prediction = np.random.rand(self.n_control * self.horizon_length)
     
     def computeControlSignal(self, drones, obstacles):
-        """Computes control signal"""
+        '''Computes control signal'''
         state = self.state.copy()
         self.collectNeighbors(drones)
         observed_obstacles = self.observerObstacles(obstacles)
@@ -125,7 +125,7 @@ class Drone:
         return control
 
     def costFunction(self, u, state, traj_ref, drones, obstacles):
-        """Construct the cost function"""
+        '''Construct the cost function'''
         traj = self.predictTrajectory(state, u)
 
         c_u = self.costControl(u)
@@ -202,8 +202,8 @@ class Drone:
         return np.array(observed_obstacles)
 
     def predictTrajectory(self, state, controls):
-        """Computes the states of the system after applying a sequence of control 
-        signals u on initial state x0 """
+        '''Computes the states of the system after applying a sequence of control 
+        signals u on initial state x0 '''
         trajectory = [state]
         for i in range(self.horizon_length):
             # Update
@@ -213,7 +213,7 @@ class Drone:
         return np.array(trajectory).reshape((self.n_state*(self.horizon_length+1)))
 
     def getTrajectoryFormation(self, drones):
-        """Obtain the formation trajectory based on neighbors - formation"""
+        '''Obtain the formation trajectory based on neighbors - formation'''
         traj_ref = np.zeros(self.n_state * (self.horizon_length+1))
         pos_ref = np.zeros(3)
 
@@ -231,7 +231,7 @@ class Drone:
         return traj_ref
 
     def getTrajectoryFollow(self, leader_idx, drones):
-        """Obtain the formation trajectory based on neighbors - tailgating"""
+        '''Obtain the formation trajectory based on neighbors - tailgating'''
         if leader_idx == -1: # leader
             return None
         leader_prediction = drones[leader_idx].states_prediction
@@ -242,11 +242,13 @@ class Drone:
         return traj_ref
     
     def selectLeader(self, drones):
-        """Choose the leader to follow"""
+        '''Choose the leader to follow'''
         position = self.state[:2]
         positions = []
         for i in self.neighbors:
             positions.append(drones[i].state[:2])
+        if positions == []: # no neighbors
+            return -1
         positions = np.array(positions)
             
         vec = (positions[:,0]-position[0])*self.uref[0] + (positions[:,1]-position[1])*self.uref[1]
@@ -257,7 +259,7 @@ class Drone:
         return leader_index
 
     def collectNeighbors(self, drones):
-        """Update the neighbors set"""
+        '''Update the neighbors set'''
         neighbors = []
         for i in range(len(drones)):
             if self.index == i:
@@ -268,7 +270,7 @@ class Drone:
         self.neighbors = neighbors
 
     def modeChanging(self, obstacles:np.array):
-        """Mode changing based on the environment"""
+        '''Mode changing based on the environment'''
         # Check obstacles
         if obstacles.shape[0] == 0:
             self.mode = Mode.FORMATION

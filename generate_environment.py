@@ -16,20 +16,30 @@ def obstacle2point(coord, step = 0.2):
                            s[1]*u + e[1]*(1 - u)])
     return points
 
-# Obstacles
-coords = [
-    [[-8,-2], [0,-2], [0,1], [ 5,2.5], [15,2.5], [20,-2]],
-    [[-8,8], [0,8], [0,5], [10,3.5], [15,3.5], [20,8]]
-]
+def getCoords(index):
+    # Obstacles
+    if index == 1:
+        coords = [
+            [[-8,-2], [0,-2], [0,1], [ 5,2.5], [15,2.5], [20,-2]],
+            [[-8,8], [0,8], [0,5], [10,3.5], [15,3.5], [20,8]]
+        ]
+    elif index == 2:
+        coords = [
+            [[-8,-2], [0,-2], [0,1], [5,1.5], [5,-2], [13,-2], [13,2.5], [18,2.5], [18,-2], [20,-2]],
+            [[-8, 8], [0, 8], [0,5], [5,5.0], [5, 8], [13, 8], [13,3.75], [18,3.75], [18, 8], [20, 8]]
+        ]
+    return coords
 
-if __name__ == "__main__":
+if __name__ == '__main__':
+    index = 2
+    coords = getCoords(index)
     all_points = []
     for i in range(len(coords)):
         coord = coords[i]
         points = obstacle2point(coord)
         all_points.extend(points)
     all_points = np.array(all_points)
-    np.save("data/environment.npy", all_points)
+    np.save(f'data/environment{index}.npy', all_points)
 
     # Plot obstacles
     plt.figure()

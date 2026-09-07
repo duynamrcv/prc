@@ -55,9 +55,9 @@ class Drone:
         self.neighbors = []
 
     def updateState(self, control:np.array, dt:float):
-        """
+        '''
         Computes the states of drone after applying control signals
-        """
+        '''
         
         # Update
         position = self.state[:3]
@@ -89,9 +89,9 @@ class Drone:
         self.controls_prediction = np.random.rand(self.n_control*self.horizon_length)
     
     def computeControlSignal(self, drones, obstacles):
-        """
+        '''
         Computes control velocity of the copter
-        """
+        '''
         state = self.state.copy()
         observed_obstacles = self.observerObstacles(obstacles)
 
@@ -191,10 +191,10 @@ class Drone:
         return np.array(observed_obstacles)
 
     def predictTrajectory(self, state, controls):
-        """
+        '''
         Computes the states of the system after applying a sequence of control signals u on
         initial state x0
-        """
+        '''
         trajectory = []
         for i in range(self.horizon_length):
             # Update
@@ -277,7 +277,7 @@ class Drone:
         return width
 
     def collectNeighbors(self, drones):
-        """Update the neighbors set"""
+        '''Update the neighbors set'''
         neighbors = []
         for i in range(len(drones)):
             if self.index == i:

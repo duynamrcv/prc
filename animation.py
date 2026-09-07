@@ -5,15 +5,15 @@ import json
 from config import *
 from generate_environment import getCoords
 
-method = 'pfc'
+method = 'prc'
 scen   = 1
 tries  = 0
 save_file = f'data/{method}_scen{scen}_tries{tries}.json'
-OBSTACLES = np.load(f'data/environment{scen}.npy')
+# OBSTACLES = np.load(f'data/environment{scen}.npy')
 
 percent = 0.3 
 width = 0.02
-export = False
+export = True
 if export:
     import cv2
     image_array = []
@@ -27,14 +27,14 @@ def getCircle(x,y,r):
     b = y + r * np.sin( theta )
     return a, b
 
-def observerObstacles(positions):
-    observed_obstacles = []
-    for position in positions:
-        for j in range(OBSTACLES.shape[0]):
-            obs = OBSTACLES[j,:]
-            if np.linalg.norm(position[:2]-obs[:2]) <= SENSING_RADIUS:
-                observed_obstacles.append(obs)
-    return np.array(observed_obstacles)
+# def observerObstacles(positions):
+#     observed_obstacles = []
+#     for position in positions:
+#         for j in range(OBSTACLES.shape[0]):
+#             obs = OBSTACLES[j,:]
+#             if np.linalg.norm(position[:2]-obs[:2]) <= SENSING_RADIUS:
+#                 observed_obstacles.append(obs)
+#     return np.array(observed_obstacles)
 
 def findCentroid(positions):
     centroid = 0
@@ -47,7 +47,7 @@ with open(save_file, 'rb') as file:
 
 num_iter = np.array(data['0']['path']).shape[0]
 size = (6,6)
-plt.figure(figsize=size)
+plt.figure(figsize=size, constrained_layout=True)
 ax = plt.axes()
 for iter in range(num_iter):
     ax.cla()
@@ -57,7 +57,7 @@ for iter in range(num_iter):
     for coord in coords:
         coord = np.array(coord)
         plt.plot(coord[:,0], coord[:,1], **kwargs)
-    ax.plot([], [], label='Environment surface', **kwargs)
+    ax.plot([], [], label='Obstacles', **kwargs)
 
     # Plot observed obstacles
     positions = []
@@ -101,7 +101,6 @@ for iter in range(num_iter):
     plt.ylim([centroid[1]-5, centroid[1]+5])
     plt.xlabel('x [m]')
     plt.ylabel('y [m]')
-    plt.tight_layout()
     plt.pause(0.001)
 
     if export:

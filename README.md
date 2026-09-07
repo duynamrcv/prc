@@ -2,7 +2,7 @@
 
 This repository presents the following article in Python:
 
-Duy-Nam Bui, Manh Duong Phung, Hung Pham Duy, '**Predictive Reconfiguration Control for Multi-Robot Formation in Cluttered Environments**,' *Submitted*. 
+Duy-Nam Bui, Manh Duong Phung, Hung Pham Duy, '**Predictive Reconfiguration Control for Multi-Robot Formation in Cluttered Environments**,' *Submitted to International Journal of Intelligent Robotics and Applications*. 
 <!-- [[**IEEE** *Xplore*](https://ieeexplore.ieee.org/abstract/document/9732989)] [[Citation](#citation)] -->
 
 ## Control digram
@@ -16,17 +16,20 @@ pip install -r requirement.txt
 ```
 
 ## Demo
-The proposed method is in `Proposed` directory. To run the simulation, please run:
+Fisrt, generate the obstacle environment:
 ```
-cd Proposed
+python3 generate_environment.py
+```
+To run the simulation, choose the control method in `main.py`, then run:
+```
 python3 main.py
 ```
-The data will be saved in `data.txt` file. To view animation, please run:
+The data will be saved in `data` folder. To view animation, please run:
 ```
 python3 animation.py
 ```
 
-For the comparisons, we implement two approaches named *Behavior-based Reconfigation Control (BRC)* and *Predictive Formation Control (PFC)*
+For the comparisons, we implement two approaches named *Adaptive Formation Control (AFC)* and *Predictive Formation Control (PFC)*
 ## Results
 | Scenario 1 | Scenario 2 |
 | :---:      |     :---:  |

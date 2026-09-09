@@ -11,7 +11,7 @@ W_nav = 1.0
 W_dir = 1.0
 W_u   = 1e-3
 W_obs = 5.0
-W_col = 1.0
+W_col = 5.0
 
 ALPHA = 4
 BETA  = 3
@@ -174,7 +174,8 @@ class Drone:
                 pos_rel = drones[j].states_prediction[self.n_state*i:self.n_state*i+3] - traj[self.n_state*i:self.n_state*i+3]
                 pos_dis = np.linalg.norm(pos_rel)
                 if pos_dis < BETA*self.radius:
-                    cost_igt += (BETA*self.radius-pos_dis)/(2*self.radius)
+                    # cost_igt += (BETA*self.radius-pos_dis)/(2*self.radius)
+                    cost_igt += 1/(1 + np.exp(ALPHA*(pos_dis - 2*self.radius)))
         return W_col*cost_igt
     
     def costObstacle(self, traj, obstacles):

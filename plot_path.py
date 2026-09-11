@@ -11,7 +11,7 @@ def getCircle(x,y,r):
     return a, b
 
 method = 'prc'
-scen   = 2
+scen   = 1
 coords = getCoords(scen)
 
 with open(f'data/{method}_scen{scen}_tries0.json', 'rb') as file:

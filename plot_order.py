@@ -10,7 +10,7 @@ methods = ['afc', 'pfc', 'prc']
 colors  = ['#1f77b4', '#2ca02c', '#d62728']
 styles  = ['-', '--', '-.']
 
-fig, ax = plt.subplots(figsize=(5,2.5), constrained_layout=True)
+fig, ax = plt.subplots(figsize=(5.5,2.5), constrained_layout=True)
 
 for idx in range(len(methods)):
     with open(f'data/{methods[idx]}_scen{scen}_tries0.json', 'rb') as file:

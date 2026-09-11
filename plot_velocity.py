@@ -10,7 +10,7 @@ methods = ['afc', 'pfc', 'prc']
 colors  = ['#1f77b4', '#2ca02c', '#d62728']
 styles  = ['-', '--', '-.']
 
-fig, ax = plt.subplots(figsize=(5,2.5), constrained_layout=True)
+fig, ax = plt.subplots(figsize=(5.5,2.5), constrained_layout=True)
 
 for idx in range(len(methods)):
     with open(f'data/{methods[idx]}_scen{scen}_tries0.json', 'rb') as file:
@@ -24,7 +24,7 @@ for idx in range(len(methods)):
                      color=colors[idx], alpha=0.3,
                      label='{} - Max/Min'.format(methods[idx].upper()))
     ax.plot(path[:,0], np.mean(speeds,axis=1), styles[idx], color=colors[idx],
-             label='{} - Average'.format(methods[idx].upper()))
+             label='{} - Mean'.format(methods[idx].upper()))
 
 ax.set_xlabel('Time (s)')
 ax.set_ylabel('Speed (m/s)')

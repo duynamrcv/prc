@@ -6,8 +6,8 @@ from config import *
 from generate_environment import getCoords
 
 method = 'prc'
-scen   = 2
-tries  = 9
+scen   = 1
+tries  = 0
 save_file = f'data/{method}_scen{scen}_tries{tries}.json'
 
 def getCircle(x,y,r):

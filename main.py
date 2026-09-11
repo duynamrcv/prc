@@ -3,7 +3,7 @@ import time
 import json
 
 method = 'prc'  # prc, pfc, erc, afc
-scen   = 2
+scen   = 1
 tries  = 0
 if method == 'prc':
     from robot_prc import Drone

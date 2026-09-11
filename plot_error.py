@@ -9,7 +9,7 @@ methods = ['afc', 'pfc', 'prc']
 colors  = ['#1f77b4', '#2ca02c', '#d62728']
 styles  = ['-', '--', '-.']
 
-fig, ax = plt.subplots(figsize=(5,2.5), constrained_layout=True)
+fig, ax = plt.subplots(figsize=(5.5,2.5), constrained_layout=True)
 
 for idx in range(len(methods)):
     with open(f'data/{methods[idx]}_scen{scen}_tries0.json', 'rb') as file:
@@ -24,7 +24,7 @@ for idx in range(len(methods)):
     ax.fill_between(time, np.min(errors,axis=0), np.max(errors,axis=0),
                     color=colors[idx], label=f'{methods[idx].upper()} - Max/Min', alpha=0.3)
     ax.plot(time, np.mean(errors,axis=0), styles[idx], color=colors[idx],
-            label=f'{methods[idx].upper()} - Average')
+            label=f'{methods[idx].upper()} - Mean')
 
 ax.set_xlabel('Time (s)')
 ax.set_ylabel('Formation error')

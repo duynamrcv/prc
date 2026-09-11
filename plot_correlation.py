@@ -24,7 +24,7 @@ for i in range(NUM_UAV):
     errors.append(error)
 
 # Plot number of correlation
-fig = plt.figure(figsize=(5,2.5), constrained_layout=True)
+fig = plt.figure(figsize=(5.5,2), constrained_layout=True)
 ax = fig.add_subplot(111, label='1')
 ax2 = fig.add_subplot(111, label='2', frame_on=False)
 size = 10

@@ -31,7 +31,7 @@ plt.plot([], [], label='Obstacles', **kwargs)
 # Plot path
 for i in range(NUM_UAV):
     path = np.array(data[f'{i}']['path'])
-    plt.plot(path[:,1], path[:,2], label='Drone {}'.format(i))
+    plt.plot(path[:,1], path[:,2], label='Robot {}'.format(i))
 
 # Plot
 n_plot = 5

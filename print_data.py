@@ -3,7 +3,7 @@ import glob
 import numpy as np
 from config import *
 
-scen = 1
+scen = 2
 methods = ['afc', 'pfc', 'prc']
 OBSTACLES = np.load(f'data/environment{scen}.npy')
 
@@ -38,7 +38,7 @@ print('-----')
 print('Mean order:')
 for idx in range(len(methods)):
     files = glob.glob(f'data/{methods[idx]}_scen{scen}_tries*.json')
-    order = 0
+    order = []
     for f in files:
         with open(f, 'rb') as file:
             data = json.load(file)
@@ -51,15 +51,15 @@ for idx in range(len(methods)):
                 path = np.array(data[f'{j}']['path'])
                 heading += path[i+1,4:6]/np.linalg.norm(path[i+1,4:6])
             headings.append(np.linalg.norm(heading)/NUM_UAV)
-        order += np.mean(headings)
-    print(f'\t{methods[idx]}: {order/len(files):4f}')
+        order.append(np.mean(headings))
+    print(f'\t{methods[idx]}: {np.mean(order):.4f} - {np.std(order):.4f}')
 print('-----')
 
 # Mean speed
 print('Mean speed:')
 for idx in range(len(methods)):
     files = glob.glob(f'data/{methods[idx]}_scen{scen}_tries*.json')
-    speed = 0
+    speed = []
     for f in files:
         with open(f, 'rb') as file:
             data = json.load(file)
@@ -68,15 +68,15 @@ for idx in range(len(methods)):
             path = np.array(data[f'{i}']['path'])
             speeds.append(np.linalg.norm(path[:,4:7], axis=1))
         speeds = np.array(speeds).T
-        speed += np.mean(speeds)
-    print(f'\t{methods[idx]}: {speed/len(files):4f}')
+        speed.append(np.mean(speeds))
+    print(f'\t{methods[idx]}: {np.mean(speed):.4f} - {np.std(speed):.4f}')
 print('-----')
 
 # Mean formation error
 print('Mean error:')
 for idx in range(len(methods)):
     files = glob.glob(f'data/{methods[idx]}_scen{scen}_tries*.json')
-    er = 0
+    er = []
     for f in files:
         with open(f, 'rb') as file:
             data = json.load(file)
@@ -86,23 +86,25 @@ for idx in range(len(methods)):
             errors.append(error)
     
         errors = np.array(errors)
-        er += np.mean(errors)
-    print(f'\t{methods[idx]}: {er/len(files):4f}')
+        er.append(np.mean(errors))
+    print(f'\t{methods[idx]}: {np.mean(er):.4f} - {np.std(er):.4f}')
 print('-----')
 
-# Accaleration cost
-print('Acceleration cost')
+# Energy consumption
+print('Energy consumption')
 for idx in range(len(methods)):
     files = glob.glob(f'data/{methods[idx]}_scen{scen}_tries*.json')
-    acc = 0
+    acc = []
     for f in files:
         with open(f, 'rb') as file:
             data = json.load(file)
         control = []
         for i in range(NUM_UAV):
             path = np.array(data[f'{i}']['path'])
-            control.append(np.linalg.norm(path[:,7:10]**2, axis=1))
-        control = np.array(control).T
-        acc += np.mean(control)
-    print(f'\t{methods[idx]}: {acc/len(files):4f}')
+            u = path[:, 7:10]
+            control.append(np.sum(u**2, axis=1))
+            
+        control = np.array(control)
+        acc.append(np.sum(control)*TIMESTEP)
+    print(f'\t{methods[idx]}: {np.mean(acc):.4f} - {np.std(acc):.4f}')
 print('-----')

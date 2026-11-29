@@ -99,12 +99,28 @@ for idx in range(len(methods)):
         with open(f, 'rb') as file:
             data = json.load(file)
         control = []
+        num_iters = data['num_iters']
         for i in range(NUM_UAV):
             path = np.array(data[f'{i}']['path'])
             u = path[:, 7:10]
             control.append(np.sum(u**2, axis=1))
             
         control = np.array(control)
-        acc.append(np.sum(control)*TIMESTEP)
+        acc.append(np.sum(control)*TIMESTEP/num_iters)
     print(f'\t{methods[idx]}: {np.mean(acc):.4f} - {np.std(acc):.4f}')
+print('-----')
+
+# Completion time
+print('Completion time')
+for idx in range(len(methods)):
+    files = glob.glob(f'data/{methods[idx]}_scen{scen}_tries*.json')
+    times = []
+    for f in files:
+        with open(f, 'rb') as file:
+            data = json.load(file)
+        time_ = data['num_iters']*TIMESTEP
+        if time_ > 30:
+            times.append(time_)
+            
+    print(f'\t{methods[idx]}: {np.mean(times):.4f} - {np.std(times):.4f}')
 print('-----')

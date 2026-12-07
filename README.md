@@ -2,7 +2,7 @@
 
 This repository presents the following article in Python:
 
-Duy-Nam Bui, Manh Duong Phung, Hung Pham Duy, '**Predictive Reconfiguration Control for Multi-Robot Formation in Cluttered Environments**,' *Submitted to International Journal of Intelligent Robotics and Applications*. 
+Duy-Nam Bui, Manh Duong Phung, Hung Pham Duy, '**Predictive Reconfiguration Control for Multi-Robot Formation in Cluttered Environments**,' *International Journal of Intelligent Robotics and Applications* (Accepted). 
 <!-- [[**IEEE** *Xplore*](https://ieeexplore.ieee.org/abstract/document/9732989)] [[Citation](#citation)] -->
 
 ## Control digram
@@ -34,3 +34,16 @@ For the comparisons, we implement two approaches named *Adaptive Formation Contr
 | Scenario 1 | Scenario 2 |
 | :---:      |     :---:  |
 | <img src='results/results_scen1.gif' alt='' width='100%'/> | <img src='results/results_scen2.gif' alt='' width='100%'/> |
+
+## Citation
+```
+@ARTICLE{Bui2026,
+  author={Bui, Duy-Nam and Phung, Manh Duong and Pham Duy, Hung},
+  journal={International Journal of Intelligent Robotics and Applications}, 
+  title={Predictive Reconfiguration Control for Multi-Robot Formation in Cluttered Environments}, 
+  year={2026},
+  volume={},
+  number={},
+  pages={},
+  doi={}}
+```
